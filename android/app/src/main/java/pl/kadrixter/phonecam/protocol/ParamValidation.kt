@@ -87,6 +87,7 @@ object ParamValidator {
         patch.audio?.let { if (it && !caps.audio.available) return err("audio", "Mikrofon jest niedostępny (brak zgody albo sprzętu)") }
         patch.afMode?.let { if (it !in listOf("auto", "continuous", "manual")) return err("af_mode", "Nieznany tryb ostrości: $it") }
         patch.awb?.let { if (it !in AWB_MODES) return err("awb", "Nieznany balans bieli: $it") }
+        patch.horizonLock?.let { if (it && !caps.features.horizonLock) return err("horizon_lock", "Telefon nie ma czujnika grawitacji – poziomowanie niedostępne") }
 
         // 2. Kamera docelowa.
         val merged0 = StreamParams.DEFAULT.merge(current).merge(patch)
@@ -221,6 +222,7 @@ object ParamValidator {
             p = p.copy(night = false)
         }
         if (p.audio == true && !caps.audio.available) p = p.copy(audio = false)
+        if (p.horizonLock == true && p.hdr == true) w += "Poziomowanie horyzontu nie działa w trybie HDR"
         return p to w
     }
 

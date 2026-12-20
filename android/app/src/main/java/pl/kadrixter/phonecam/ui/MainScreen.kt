@@ -21,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -73,10 +74,11 @@ class MainActions(
 
 @Composable
 fun MainScreen(ui: MainUi, a: MainActions) {
+    // Surface ustawia LocalContentColor na onBackground - bez tego tekst poza kartami jest czarny.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
@@ -114,6 +116,7 @@ fun MainScreen(ui: MainUi, a: MainActions) {
             )
         }
         Spacer(Modifier.height(24.dp))
+    }
     }
 }
 

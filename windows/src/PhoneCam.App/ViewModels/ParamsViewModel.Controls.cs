@@ -49,6 +49,7 @@ public sealed partial class ParamsViewModel
     public double ZoomMax => Math.Max(ZoomMin, _cam?.Zoom.Max ?? 1);
     public bool HasFlash => _cam?.Flash == true;
     public bool HasStabilization => _cam?.SupportsStabilization == true;
+    public bool HasHorizonLock => _caps?.Features.HorizonLock == true;
     public bool HasHdr => _cam?.Hdr == true;
     public bool HasNight => _cam?.SupportsNight == true;
     public bool HasAudio => _caps?.Audio.Available == true;
@@ -75,7 +76,7 @@ public sealed partial class ParamsViewModel
         foreach (var m in awb) AwbOptions.Add(new Option<string>(m, AwbModes.Label(m)));
         OnPropertiesChanged(nameof(HasManualFocus), nameof(CanTapFocus), nameof(FocusMax), nameof(HasEv), nameof(EvMin), nameof(EvMax),
             nameof(EvStep), nameof(HasManualSensor), nameof(IsoMin), nameof(IsoMax), nameof(ExposureLogMin), nameof(ExposureLogMax),
-            nameof(HasAwb), nameof(HasZoom), nameof(ZoomMin), nameof(ZoomMax), nameof(HasFlash), nameof(HasStabilization),
+            nameof(HasAwb), nameof(HasZoom), nameof(ZoomMin), nameof(ZoomMax), nameof(HasFlash), nameof(HasStabilization), nameof(HasHorizonLock),
             nameof(HasHdr), nameof(HasNight), nameof(HasAudio), nameof(HasBatterySaver), nameof(HasScreenOff));
     }
 
@@ -91,6 +92,7 @@ public sealed partial class ParamsViewModel
         Zoom = _p.Zoom ?? 1;
         Torch = _p.Torch == true;
         Stabilization = _p.Stabilization == true;
+        HorizonLock = _p.HorizonLock == true;
         SelectedRotation = RotationOptions.FirstOrDefault(o => o.Value == (_p.Rotation ?? 0));
         Mirror = _p.Mirror == true;
         Audio = _p.Audio == true;
@@ -226,6 +228,9 @@ public sealed partial class ParamsViewModel
 
     private bool _stabilization;
     public bool Stabilization { get => _stabilization; set { if (Set(ref _stabilization, value) && !_applying) Send(new StreamParams { Stabilization = value }); } }
+
+    private bool _horizonLock;
+    public bool HorizonLock { get => _horizonLock; set { if (Set(ref _horizonLock, value) && !_applying) Send(new StreamParams { HorizonLock = value }); } }
 
     private Option<int>? _selectedRotation;
     public Option<int>? SelectedRotation

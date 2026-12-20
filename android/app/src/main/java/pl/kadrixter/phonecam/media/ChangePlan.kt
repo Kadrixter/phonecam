@@ -12,6 +12,8 @@ data class ChangePlan(
     val glTransform: Boolean,
     val preview: Boolean,
     val audio: Boolean,
+    /** Włączenie/wyłączenie poziomowania horyzontu (czujnik + transformacja GL). */
+    val leveling: Boolean = false,
 ) {
     companion object {
         /** Czysta funkcja – testowana jednostkowo. [hdr] = aktualny tryb HDR (obraz bez GL). */
@@ -35,6 +37,7 @@ data class ChangePlan(
                 glTransform = !reconfigure && rotChanged,
                 preview = old.preview != new.preview,
                 audio = old.audio != new.audio,
+                leveling = !reconfigure && old.horizonLock != new.horizonLock,
             )
         }
     }

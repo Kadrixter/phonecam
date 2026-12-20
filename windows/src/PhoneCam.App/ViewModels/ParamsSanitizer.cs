@@ -49,6 +49,7 @@ public static class ParamsSanitizer
         if (!caps.Audio.Available) p = p with { Audio = null };
         if (!caps.Features.BatterySaver) p = p with { BatterySaver = null };
         if (!caps.Features.ScreenOff) p = p with { ScreenOffS = null };
+        if (!caps.Features.HorizonLock) p = p with { HorizonLock = null };
         if (p.Rotation is { } r && r is not (0 or 90 or 180 or 270)) p = p with { Rotation = null };
         // Latarki nie włączamy automatycznie po ponownym uruchomieniu – mogłaby oślepić.
         p = p with { Torch = null };

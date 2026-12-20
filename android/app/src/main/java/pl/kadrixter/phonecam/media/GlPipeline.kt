@@ -27,6 +27,9 @@ class GlPipeline(
     rotation: Int,
     mirror: Boolean,
 ) {
+    /** Dane do poziomowania horyzontu: bieżący przechył telefonu + geometria kamery. */
+    class LevelSource(val roll: () -> Float?, val sensorOrientation: Int, val front: Boolean)
+
     private val tag = "GL"
     private val thread = HandlerThread("gl").apply { start() }
     private val handler = SafeHandler(thread.looper, "GL")
@@ -42,6 +45,18 @@ class GlPipeline(
     lateinit var cameraSurface: Surface
         private set
     @Volatile var framesRendered = 0L
+        private set
+
+    // Stan transformacji – tylko wątek GL.
+    private var curRotation = rotation
+    private var curMirror = mirror
+    private var level: LevelSource? = null
+    private var levelDeg = 0f
+    private var levelInit = false
+    private var lastLevelNs = 0L
+
+    /** Aktualny kąt poziomowania (stopnie) – do przeliczania tap-to-focus. */
+    @Volatile var appliedLevelDeg = 0f
         private set
 
     init {
@@ -101,7 +116,53 @@ class GlPipeline(
     /** Zmiana obrotu/lustra bez zmiany wymiarów (0<->180, lustro). */
     fun setTransform(rotation: Int, mirror: Boolean) {
         if (released) return
-        handler.post { if (!released) drawer.setTransform(rotation, mirror) }
+        handler.post {
+            if (released) return@post
+            curRotation = rotation
+            curMirror = mirror
+            levelInit = false
+            applyTransform()
+        }
+    }
+
+    /** Włącza (źródło != null) albo wyłącza poziomowanie horyzontu. */
+    fun setLeveling(source: LevelSource?) {
+        if (released) return
+        handler.post {
+            if (released) return@post
+            level = source
+            levelInit = false
+            levelDeg = 0f
+            applyTransform()
+        }
+    }
+
+    /** Wygładza kąt poziomowania (bez skoków przy drganiach ręki) i aktualizuje współrzędne tekstury. */
+    private fun updateLevel() {
+        val src = level ?: return
+        val roll = src.roll() ?: return
+        val target = CoordMapper.levelAngle(roll, src.sensorOrientation, src.front, curRotation)
+        val now = SystemClock.elapsedRealtimeNanos()
+        if (!levelInit) {
+            levelDeg = target
+            levelInit = true
+        } else {
+            val diff = CoordMapper.normalize180(target - levelDeg)
+            if (kotlin.math.abs(diff) < LEVEL_DEADBAND_DEG) {
+                lastLevelNs = now
+                return
+            }
+            val dt = ((now - lastLevelNs) / 1e9f).coerceIn(0f, 0.25f)
+            levelDeg = CoordMapper.normalize180(levelDeg + diff * (dt / LEVEL_TAU_S).coerceAtMost(1f))
+        }
+        lastLevelNs = now
+        applyTransform()
+    }
+
+    private fun applyTransform() {
+        val deg = if (level != null) levelDeg else 0f
+        drawer.setTransform(curRotation, curMirror, deg, encW, encH)
+        appliedLevelDeg = deg
     }
 
     private fun onFrame() {
@@ -110,6 +171,7 @@ class GlPipeline(
             texture.updateTexImage()
             val ts = texture.timestamp
             if (ts == 0L) return
+            updateLevel()
             if (hasEncoder) {
                 egl.makeCurrent(encEgl)
                 drawer.draw(0, 0, encW, encH)
@@ -198,5 +260,9 @@ class GlPipeline(
     companion object {
         /** Podgląd maks. ~30 kl./s – oszczędza baterię przy 60 FPS strumienia. */
         const val PREVIEW_INTERVAL_MS = 30L
+        /** Stała czasowa wygładzania kąta poziomowania. */
+        const val LEVEL_TAU_S = 0.08f
+        /** Zmiany kąta mniejsze niż to są ignorowane (mikrodrgania czujnika). */
+        const val LEVEL_DEADBAND_DEG = 0.15f
     }
 }

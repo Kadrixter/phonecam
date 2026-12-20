@@ -166,7 +166,7 @@ wysyła ramki z sekcji 3. PC nic więcej na tym kanale nie wysyła.
 | `get_capabilities` | – | `capabilities` |
 | `set_params` | `params` (częściowe StreamParams), `source` (`"user"`, `"abr"`, `"preset"`) | `params_ok` / `error` |
 | `request_keyframe` | – | `ok` |
-| `tap_focus` | `x`, `y` (0..1, współrzędne w obrazie wysyłanym, po obrocie) | `ok` / `error` |
+| `tap_focus` | `x`, `y` (0..1, współrzędne w obrazie wysyłanym, po obrocie i poziomowaniu) | `ok` / `error` |
 | `ping` | `t_pc` (µs, zegar PC) | `pong` |
 | `unpair` | – | `ok`, telefon usuwa PC z zaufanych i kończy sesję |
 | `bye` | `reason` | brak, zamknięcie |
@@ -200,6 +200,7 @@ podaje się tylko pola do zmiany.
 | `zoom` | float | 1.0 = bez zoomu |
 | `torch` | bool | latarka |
 | `stabilization` | bool | OIS + EIS (co jest dostępne) |
+| `horizon_lock` | bool | poziomowanie horyzontu: telefon czyta czujnik grawitacji i obraca obraz (w GL, przed enkoderem) tak, żeby horyzont zawsze był poziomo; kadr jest dynamicznie przycinany, żeby nie było pustych rogów; parzystość `rotation` dalej decyduje, czy kadr jest poziomy czy pionowy; tylko SDR (w HDR ignorowane z ostrzeżeniem); wymaga `features.horizon_lock` |
 | `rotation` | int | 0/90/180/270, obrót obrazu w prawo |
 | `mirror` | bool | odbicie w poziomie |
 | `audio` | bool | mikrofon |
@@ -242,7 +243,7 @@ Wartość nieobsługiwana → `error unsupported_param` z polem `param`, nic nie
  }],
  "codecs":[{"name":"h264","max_w":3840,"max_h":2160,"hw":true},{"name":"h265","max_w":3840,"max_h":2160,"hw":true,"main10":true}],
  "audio":{"available":true,"codecs":["aac"]},
- "features":{"screen_off":true,"thermal":true,"battery_saver":true,"tap_focus":true}}
+ "features":{"screen_off":true,"thermal":true,"battery_saver":true,"tap_focus":true,"horizon_lock":true}}
 ```
 
 * Kamery fizyczne z logicznych multi-kamer mają `id` = `"<logical>:<physical>"`, np. `"0:2"`,

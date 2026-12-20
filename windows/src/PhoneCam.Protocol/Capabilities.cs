@@ -99,4 +99,6 @@ public sealed class FeatureCaps
     public bool Thermal { get; set; } = true;
     public bool BatterySaver { get; set; } = true;
     public bool TapFocus { get; set; } = true;
+    /// <summary>Telefon ma czujnik grawitacji/akcelerometr – można włączyć poziomowanie horyzontu.</summary>
+    public bool HorizonLock { get; set; }
 }

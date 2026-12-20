@@ -71,7 +71,7 @@ class MessagesTest {
         val o = Json.parseToJsonElement(s).jsonObject
         assertEquals("params_ok", o["type"]!!.jsonPrimitive.content)
         val applied = o["applied"]!!.jsonObject
-        assertEquals(25, applied.size)
+        assertEquals(26, applied.size)
         assertEquals("1920", applied["width"]!!.jsonPrimitive.content)
         assertEquals("continuous", applied["af_mode"]!!.jsonPrimitive.content)
         assertEquals("uwaga", o["warnings"]!!.jsonArray[0].jsonPrimitive.content)

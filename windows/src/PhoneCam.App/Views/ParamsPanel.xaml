@@ -129,6 +129,10 @@
                                  Visibility="{Binding HasFlash, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="TorchToggle" />
                 <ui:ToggleSwitch Content="Stabilizacja obrazu" IsChecked="{Binding Stabilization}"
                                  Visibility="{Binding HasStabilization, Converter={StaticResource BoolToVis}}" />
+                <ui:ToggleSwitch Content="Poziomowanie horyzontu" IsChecked="{Binding HorizonLock}" Margin="0,4,0,4"
+                                 ToolTip="Telefon czyta czujnik grawitacji i obraca obraz tak, żeby zawsze stał prosto – możesz obrócić telefon o 360°. Kosztem jest przycięcie kadru (tym większe, im bardziej telefon jest przechylony). Nie działa w trybie HDR."
+                                 AutomationProperties.AutomationId="HorizonLockToggle"
+                                 Visibility="{Binding HasHorizonLock, Converter={StaticResource BoolToVis}}" />
                 <ui:ToggleSwitch Content="HDR" IsChecked="{Binding Hdr}"
                                  Visibility="{Binding HasHdr, Converter={StaticResource BoolToVis}}" />
                 <ui:ToggleSwitch Content="Tryb nocny" IsChecked="{Binding Night}"

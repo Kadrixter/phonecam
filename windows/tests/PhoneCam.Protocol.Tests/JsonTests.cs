@@ -77,6 +77,18 @@ public class JsonTests
     }
 
     [Fact]
+    public void HorizonLock_SnakeCaseInParamsAndFeatures()
+    {
+        Assert.Equal("""{"horizon_lock":true}""", ProtocolJson.Serialize(new StreamParams { HorizonLock = true }));
+        Assert.False(StreamParams.Default.HorizonLock);
+        Assert.True(StreamParams.Default.Merge(new StreamParams { HorizonLock = true }).HorizonLock);
+        var caps = ProtocolJson.Deserialize<Capabilities>("""{"cameras":[],"codecs":[],"audio":{"available":false,"codecs":[]},"features":{"horizon_lock":true}}""")!;
+        Assert.True(caps.Features.HorizonLock);
+        var old = ProtocolJson.Deserialize<Capabilities>("""{"cameras":[],"codecs":[],"audio":{"available":false,"codecs":[]}}""")!;
+        Assert.False(old.Features.HorizonLock);
+    }
+
+    [Fact]
     public void StreamParams_IgnoresUnknownFields()
     {
         var p = ProtocolJson.Deserialize<StreamParams>("""{"fps":60,"nowe_pole":{"a":[1,2]},"zoom":2.5}""")!;

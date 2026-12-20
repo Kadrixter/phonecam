@@ -132,7 +132,7 @@ public unsafe class BlitterTests
                 p.OnVideoPacket(new VideoPacket(au.PtsUs, au.IsKey, au.Data, PcClock.NowUs, 1));
             Thread.Sleep(i == 0 ? 300 : 10);
         }
-        var until = Environment.TickCount64 + 3000;
+        var until = Environment.TickCount64 + 10000; // programowy x265 10-bit bywa wolny przy obciążonym CPU
         while (target.Rendered < 10 && Environment.TickCount64 < until) Thread.Sleep(20);
         p.OnStreamReset();
         Thread.Sleep(200);

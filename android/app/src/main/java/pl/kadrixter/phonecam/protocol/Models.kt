@@ -37,6 +37,8 @@ data class StreamParams(
     val zoom: Float? = null,
     val torch: Boolean? = null,
     val stabilization: Boolean? = null,
+    /** Poziomowanie horyzontu czujnikiem grawitacji (tylko SDR – potok GL). */
+    @SerialName("horizon_lock") val horizonLock: Boolean? = null,
     val rotation: Int? = null,
     val mirror: Boolean? = null,
     val audio: Boolean? = null,
@@ -65,6 +67,7 @@ data class StreamParams(
         zoom = patch.zoom ?: zoom,
         torch = patch.torch ?: torch,
         stabilization = patch.stabilization ?: stabilization,
+        horizonLock = patch.horizonLock ?: horizonLock,
         rotation = patch.rotation ?: rotation,
         mirror = patch.mirror ?: mirror,
         audio = patch.audio ?: audio,
@@ -81,7 +84,7 @@ data class StreamParams(
             cameraId = "0", width = 1920, height = 1080, fps = 30, codec = "h264",
             bitrate = 8_000_000, keyframeInterval = 1.0f, afMode = "continuous", focusDistance = 0f,
             ev = 0f, manualExposure = false, iso = 400, exposureNs = 16_666_666L, awb = "auto",
-            zoom = 1.0f, torch = false, stabilization = true, rotation = 0, mirror = false,
+            zoom = 1.0f, torch = false, stabilization = true, horizonLock = false, rotation = 0, mirror = false,
             audio = false, hdr = false, night = false, batterySaver = false, screenOffS = 5,
             preview = true,
         )
@@ -147,6 +150,7 @@ data class FeatureCaps(
     val thermal: Boolean = true,
     @SerialName("battery_saver") val batterySaver: Boolean = true,
     @SerialName("tap_focus") val tapFocus: Boolean = true,
+    @SerialName("horizon_lock") val horizonLock: Boolean = false,
 )
 
 @Serializable

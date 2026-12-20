@@ -89,7 +89,7 @@ W PhoneCam wejdź w **Wyjścia** i włącz **Wirtualną kamerę**. W Zoomie, Tea
 
 - **Kamery:** wszystkie kamery telefonu, w tym fizyczne obiektywy z multi-kamer (ultrawide, tele), z listą obsługiwanych rozdzielczości i FPS.
 - **Kodowanie:** sprzętowe H.264 (domyślnie) i H.265, niskie opóźnienie, keyframe na żądanie, bitrate zmieniany na żywo. Opcjonalnie mikrofon (AAC).
-- **Sterowanie z PC na żywo:** kamera, rozdzielczość, FPS, bitrate, kodek, ostrość (auto/ciągła/ręczna + kliknięcie w podgląd), EV, ISO i czas naświetlania, balans bieli, zoom, latarka, stabilizacja, obrót i lustro, mikrofon. Zmiany rozdzielczości, kamery czy kodeka nie zrywają połączenia.
+- **Sterowanie z PC na żywo:** kamera, rozdzielczość, FPS, bitrate, kodek, ostrość (auto/ciągła/ręczna + kliknięcie w podgląd), EV, ISO i czas naświetlania, balans bieli, zoom, latarka, stabilizacja (wł./wył.), poziomowanie horyzontu (obracasz telefon, a obraz zostaje prosto), obrót i lustro, mikrofon. Zmiany rozdzielczości, kamery czy kodeka nie zrywają połączenia.
 - **HDR (HLG10, HEVC Main10)** i **tryb nocny** (Camera2 Extensions albo scena nocna) – opcje widoczne tylko wtedy, gdy telefon je obsługuje. Na PC wirtualna kamera i NDI dostają obraz po tone mappingu do SDR.
 - **Wyjścia z PC:** wirtualna kamera Windows 11, NDI (wymaga NDI Runtime), RTSP (`rtsp://<ip>:8554/phonecam`, opcjonalne logowanie), SRT (caller/listener, latency, passphrase). Mogą działać wszystkie naraz. RTSP i SRT przepakowują strumień z telefonu bez ponownej kompresji.
 - **Wygoda:**

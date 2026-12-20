@@ -127,11 +127,12 @@ class OesDrawer {
      * Bufor kamery jest w orientacji sensora; t=0 tekstury to górny wiersz bufora.
      * Wierzchołki: lewy-dół, prawy-dół, lewy-góra, prawy-góra (NDC).
      */
-    fun setTransform(rotation: Int, mirror: Boolean) {
+    fun setTransform(rotation: Int, mirror: Boolean, levelDeg: Float = 0f, outW: Int = 0, outH: Int = 0) {
         val corners = arrayOf(0f to 1f, 1f to 1f, 0f to 0f, 1f to 0f) // (u, v od góry)
         val arr = FloatArray(8)
         corners.forEachIndexed { i, (u, v) ->
-            val (s, t) = CoordMapper.outputToSource(u, v, rotation, mirror)
+            // Odwzorowanie jest afiniczne, więc wystarczą rogi – GPU interpoluje resztę dokładnie.
+            val (s, t) = CoordMapper.outputToSourceLeveled(u, v, rotation, mirror, levelDeg, outW, outH)
             arr[i * 2] = s
             arr[i * 2 + 1] = t
         }

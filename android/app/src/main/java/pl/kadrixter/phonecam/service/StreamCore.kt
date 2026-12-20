@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.put
 import pl.kadrixter.phonecam.BuildConfig
+import pl.kadrixter.phonecam.media.HorizonLeveler
 import pl.kadrixter.phonecam.media.CameraCatalog
 import pl.kadrixter.phonecam.media.ChangePlan
 import pl.kadrixter.phonecam.media.CodecCatalog
@@ -183,7 +184,10 @@ class StreamCore(context: Context) : SessionHandler, PipelineListener {
             cameras = catalog.cameras().map { it.caps },
             codecs = CodecCatalog.codecCaps(),
             audio = AudioCaps(mic, if (mic) listOf("aac") else emptyList()),
-            features = FeatureCaps(screenOff = true, thermal = true, batterySaver = true, tapFocus = true),
+            features = FeatureCaps(
+                screenOff = true, thermal = true, batterySaver = true, tapFocus = true,
+                horizonLock = HorizonLeveler.isAvailable(app),
+            ),
         )
     }
 

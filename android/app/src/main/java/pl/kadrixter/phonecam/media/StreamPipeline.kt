@@ -56,6 +56,7 @@ class StreamPipeline(
     private var cam: CameraInfo? = null
     @Volatile private var encoder: VideoEncoder? = null
     @Volatile private var gl: GlPipeline? = null
+    private val leveler = HorizonLeveler(app)
     private var session: ActiveSession? = null
     private var builder: RequestBuilder? = null
     private var targets: List<Surface> = emptyList()
@@ -175,6 +176,7 @@ class StreamPipeline(
         }
         if (plan.bitrate) encoder?.setBitrate(newP.bitrate ?: 0)
         if (plan.glTransform) gl?.setTransform(newP.rotation ?: 0, newP.mirror == true)
+        if (plan.leveling) updateLeveling()
         if (plan.request) {
             if (old.zoom != newP.zoom || old.afMode != newP.afMode) {
                 regions = null
@@ -297,6 +299,7 @@ class StreamPipeline(
             extensionKeys = if (nightExt) extensionRequestKeys(inf.logicalId) else null
             repeat()
             triggerAutoFocus()
+            updateLeveling()
             setAudio(p.audio == true)
             info = StreamInfo(inf.caps.label, encW, encH, p.fps ?: 30, p.codec ?: "h264", enc.encoderName, hdr)
             listener.onStreamState("streaming")
@@ -363,7 +366,13 @@ class StreamPipeline(
         val aw = inf.activeArray.width()
         val ah = inf.activeArray.height()
         val crop = if (inf.useZoomRatio) IntRect(0, 0, aw, ah) else CoordMapper.cropForZoom(aw, ah, params.zoom ?: 1f)
-        val rect = CoordMapper.tapToMeteringRect(x, y, params.rotation ?: 0, params.mirror == true, crop, camW, camH, aw, ah)
+        val g = gl
+        val levelDeg = if (!hdrMode && g != null) g.appliedLevelDeg else 0f
+        val (outW, outH) = CoordMapper.encodedSize(camW, camH, params.rotation ?: 0)
+        val rect = CoordMapper.tapToMeteringRect(
+            x, y, params.rotation ?: 0, params.mirror == true, crop, camW, camH, aw, ah,
+            levelDeg = levelDeg, outW = outW, outH = outH,
+        )
         regions = FocusRegions(rect, withAf, withAe)
         afCancel?.let { handler.removeCallbacks(it) }
         afCancel = null
@@ -495,6 +504,19 @@ class StreamPipeline(
         afCancel = null
     }
 
+    /** Poziomowanie horyzontu działa tylko w SDR (obraz przechodzi przez GL). */
+    private fun updateLeveling() {
+        val g = gl
+        val inf = cam
+        val on = params.horizonLock == true && !hdrMode && g != null && inf != null
+        if (on && leveler.start()) {
+            g!!.setLeveling(GlPipeline.LevelSource({ leveler.rollDeg }, inf!!.sensorOrientation, inf.front))
+        } else {
+            g?.setLeveling(null)
+            leveler.stop()
+        }
+    }
+
     private fun teardown(keepDevice: Boolean) {
         session?.close()
         session = null
@@ -502,6 +524,7 @@ class StreamPipeline(
         targets = emptyList()
         gl?.release()
         gl = null
+        leveler.stop()
         encoder?.let { framesBase.addAndGet(it.framesOut.get()) }
         encoder?.release()
         encoder = null

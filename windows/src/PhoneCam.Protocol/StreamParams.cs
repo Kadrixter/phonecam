@@ -31,6 +31,8 @@ public sealed record StreamParams
     public double? Zoom { get; init; }
     public bool? Torch { get; init; }
     public bool? Stabilization { get; init; }
+    /// <summary>Poziomowanie horyzontu czujnikiem grawitacji (obraz zawsze prosto, z dynamicznym przycięciem).</summary>
+    public bool? HorizonLock { get; init; }
     /// <summary>0/90/180/270, obrót w prawo.</summary>
     public int? Rotation { get; init; }
     public bool? Mirror { get; init; }
@@ -62,6 +64,7 @@ public sealed record StreamParams
         Zoom = 1.0,
         Torch = false,
         Stabilization = true,
+        HorizonLock = false,
         Rotation = 0,
         Mirror = false,
         Audio = false,
@@ -95,6 +98,7 @@ public sealed record StreamParams
             Zoom = patch.Zoom ?? Zoom,
             Torch = patch.Torch ?? Torch,
             Stabilization = patch.Stabilization ?? Stabilization,
+            HorizonLock = patch.HorizonLock ?? HorizonLock,
             Rotation = patch.Rotation ?? Rotation,
             Mirror = patch.Mirror ?? Mirror,
             Audio = patch.Audio ?? Audio,
@@ -134,6 +138,7 @@ public sealed record StreamParams
         Zoom = Pick(Zoom, other.Zoom),
         Torch = Pick(Torch, other.Torch),
         Stabilization = Pick(Stabilization, other.Stabilization),
+        HorizonLock = Pick(HorizonLock, other.HorizonLock),
         Rotation = Pick(Rotation, other.Rotation),
         Mirror = Pick(Mirror, other.Mirror),
         Audio = Pick(Audio, other.Audio),

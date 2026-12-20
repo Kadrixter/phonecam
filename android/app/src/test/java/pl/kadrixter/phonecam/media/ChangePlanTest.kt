@@ -54,4 +54,12 @@ class ChangePlanTest {
         assertTrue(ChangePlan.between(hdr, hdr.copy(preview = false), hdr = true).reconfigure)
         assertFalse(ChangePlan.between(base, base.copy(preview = false), hdr = false).reconfigure)
     }
+
+    @Test
+    fun horizonLockIsLive() {
+        val plan = ChangePlan.between(base, base.copy(horizonLock = true), hdr = false)
+        assertFalse(plan.reconfigure)
+        assertTrue(plan.leveling)
+        assertFalse(ChangePlan.between(base, base.copy(bitrate = 4_000_000), hdr = false).leveling)
+    }
 }
