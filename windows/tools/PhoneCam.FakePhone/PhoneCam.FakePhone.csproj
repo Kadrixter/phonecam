@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Udawany telefon w LAN: TLS 47100/47101, discovery UDP 47102, parowanie PIN-em,
+    nieskończony strumień testowy H.264/H.265 kodowany sprzętowo przez FFmpeg.
+    Do testów end-to-end aplikacji PhoneCam bez prawdziwego telefonu.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.22000.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <RootNamespace>PhoneCam.FakePhone</RootNamespace>
+    <AssemblyName>PhoneCam.FakePhone</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PhoneCam.Core\PhoneCam.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Biblioteki FFmpeg ładowane przez FFmpegLoader z katalogu "ffmpeg" obok exe. -->
+    <None Include="..\..\third_party\ffmpeg\*.dll">
+      <Link>ffmpeg\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

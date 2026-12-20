@@ -1,0 +1,176 @@
+<UserControl x:Class="PhoneCam.App.Views.ParamsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <!-- DataContext: ParamsViewModel -->
+    <UserControl.Resources>
+        <Style TargetType="ui:ToggleSwitch" BasedOn="{StaticResource {x:Type ui:ToggleSwitch}}">
+            <Setter Property="Margin" Value="0,6,0,6" />
+        </Style>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style TargetType="ui:CardExpander" BasedOn="{StaticResource {x:Type ui:CardExpander}}">
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="IsExpanded" Value="True" />
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <!-- Kamera i strumień -->
+        <ui:CardExpander Icon="{ui:SymbolIcon Camera24}" Header="Kamera i jakość">
+            <StackPanel>
+                <TextBlock Text="Kamera" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding Cameras}" SelectedItem="{Binding SelectedCamera}" DisplayMemberPath="Label"
+                          AutomationProperties.AutomationId="CameraCombo" />
+                <TextBlock Text="Rozdzielczość" Style="{StaticResource FieldLabel}" />
+                <ComboBox ItemsSource="{Binding Resolutions}" SelectedItem="{Binding SelectedResolution}" DisplayMemberPath="Label"
+                          AutomationProperties.AutomationId="ResolutionCombo" />
+                <Grid Margin="0,0,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Klatki na sekundę" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding FpsOptions}" SelectedItem="{Binding SelectedFps}" DisplayMemberPath="Label"
+                                  AutomationProperties.AutomationId="FpsCombo" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Kodek" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding CodecOptions}" SelectedItem="{Binding SelectedCodec}" DisplayMemberPath="Label"
+                                  AutomationProperties.AutomationId="CodecCombo" />
+                    </StackPanel>
+                </Grid>
+                <DockPanel Margin="0,10,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding BitrateMbps, StringFormat={}{0:0.0} Mb/s}" />
+                    <TextBlock Text="Bitrate (górna granica)" Style="{StaticResource FieldLabel}" Margin="0" />
+                </DockPanel>
+                <Slider Minimum="0.5" Maximum="40" Value="{Binding BitrateMbps}" SmallChange="0.1" LargeChange="1"
+                        AutomationProperties.AutomationId="BitrateSlider" Margin="0,4,0,0" />
+                <UniformGrid Columns="5" Margin="0,4,0,0">
+                    <UniformGrid.Resources>
+                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                            <Setter Property="Margin" Value="0,0,4,0" />
+                            <Setter Property="Padding" Value="4,4" />
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="FontSize" Value="12" />
+                        </Style>
+                    </UniformGrid.Resources>
+                    <ui:Button Content="2" Command="{Binding SetBitrateCommand}" CommandParameter="2" ToolTip="2 Mb/s" />
+                    <ui:Button Content="4" Command="{Binding SetBitrateCommand}" CommandParameter="4" ToolTip="4 Mb/s" />
+                    <ui:Button Content="8" Command="{Binding SetBitrateCommand}" CommandParameter="8" ToolTip="8 Mb/s" />
+                    <ui:Button Content="12" Command="{Binding SetBitrateCommand}" CommandParameter="12" ToolTip="12 Mb/s" />
+                    <ui:Button Content="20" Command="{Binding SetBitrateCommand}" CommandParameter="20" ToolTip="20 Mb/s" />
+                </UniformGrid>
+            </StackPanel>
+        </ui:CardExpander>
+
+        <!-- Ostrość i ekspozycja -->
+        <ui:CardExpander Icon="{ui:SymbolIcon CenterVertical24}" Header="Ostrość i ekspozycja">
+            <StackPanel>
+                <TextBlock Text="Tryb ostrości" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding AfModeOptions}" SelectedItem="{Binding SelectedAfMode}" DisplayMemberPath="Label" />
+                <StackPanel Visibility="{Binding IsManualFocus, Converter={StaticResource BoolToVis}}">
+                    <DockPanel Margin="0,10,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding FocusLabel}" />
+                        <TextBlock Text="Odległość ostrzenia" Style="{StaticResource FieldLabel}" Margin="0" />
+                    </DockPanel>
+                    <Slider Minimum="0" Maximum="{Binding FocusMax}" Value="{Binding FocusDistance}" SmallChange="0.1" />
+                </StackPanel>
+                <TextBlock Text="Kliknij w podgląd, aby ustawić ostrość w wybranym punkcie."
+                           Style="{StaticResource Secondary}" FontSize="12" Margin="0,8,0,0"
+                           Visibility="{Binding CanTapFocus, Converter={StaticResource BoolToVis}}" />
+                <StackPanel Visibility="{Binding HasEv, Converter={StaticResource BoolToVis}}">
+                    <DockPanel Margin="0,10,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding EvLabel}" />
+                        <TextBlock Text="Kompensacja ekspozycji" Style="{StaticResource FieldLabel}" Margin="0" />
+                    </DockPanel>
+                    <Slider Minimum="{Binding EvMin}" Maximum="{Binding EvMax}" TickFrequency="{Binding EvStep}"
+                            IsSnapToTickEnabled="True" Value="{Binding Ev}" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding HasManualSensor, Converter={StaticResource BoolToVis}}">
+                    <ui:ToggleSwitch Content="Ręczna ekspozycja (ISO i czas)" IsChecked="{Binding ManualExposure}" />
+                    <StackPanel Visibility="{Binding ManualExposure, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding IsoLabel}" />
+                            <TextBlock Text="Czułość" Style="{StaticResource FieldLabel}" Margin="0" />
+                        </DockPanel>
+                        <Slider Minimum="{Binding IsoMin}" Maximum="{Binding IsoMax}" Value="{Binding Iso}" SmallChange="50" LargeChange="100" />
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding ExposureLabel}" />
+                            <TextBlock Text="Czas naświetlania" Style="{StaticResource FieldLabel}" Margin="0" />
+                        </DockPanel>
+                        <Slider Minimum="{Binding ExposureLogMin}" Maximum="{Binding ExposureLogMax}" Value="{Binding ExposureLog}" SmallChange="0.05" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ui:CardExpander>
+
+        <!-- Obraz -->
+        <ui:CardExpander Icon="{ui:SymbolIcon ImageEdit24}" Header="Obraz">
+            <StackPanel>
+                <StackPanel Visibility="{Binding HasAwb, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Balans bieli" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding AwbOptions}" SelectedItem="{Binding SelectedAwb}" DisplayMemberPath="Label" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding HasZoom, Converter={StaticResource BoolToVis}}">
+                    <DockPanel Margin="0,10,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ZoomLabel}" />
+                        <TextBlock Text="Zoom" Style="{StaticResource FieldLabel}" Margin="0" />
+                    </DockPanel>
+                    <Slider Minimum="{Binding ZoomMin}" Maximum="{Binding ZoomMax}" Value="{Binding Zoom}" SmallChange="0.1" LargeChange="0.5"
+                            AutomationProperties.AutomationId="ZoomSlider" />
+                </StackPanel>
+                <TextBlock Text="Obrót" Style="{StaticResource FieldLabel}" />
+                <ComboBox ItemsSource="{Binding RotationOptions}" SelectedItem="{Binding SelectedRotation}" DisplayMemberPath="Label" />
+                <ui:ToggleSwitch Content="Odbicie lustrzane" IsChecked="{Binding Mirror}" Margin="0,10,0,4" />
+                <ui:ToggleSwitch Content="Latarka" IsChecked="{Binding Torch}"
+                                 Visibility="{Binding HasFlash, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="TorchToggle" />
+                <ui:ToggleSwitch Content="Stabilizacja obrazu" IsChecked="{Binding Stabilization}"
+                                 Visibility="{Binding HasStabilization, Converter={StaticResource BoolToVis}}" />
+                <ui:ToggleSwitch Content="HDR" IsChecked="{Binding Hdr}"
+                                 Visibility="{Binding HasHdr, Converter={StaticResource BoolToVis}}" />
+                <ui:ToggleSwitch Content="Tryb nocny" IsChecked="{Binding Night}"
+                                 Visibility="{Binding HasNight, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+        </ui:CardExpander>
+
+        <!-- Dźwięk -->
+        <ui:CardExpander Icon="{ui:SymbolIcon Mic24}" Header="Dźwięk">
+            <StackPanel>
+                <ui:ToggleSwitch Content="Mikrofon telefonu" IsChecked="{Binding Audio}" Margin="0,0,0,6"
+                                 IsEnabled="{Binding HasAudio}" AutomationProperties.AutomationId="MicToggle" />
+                <TextBlock Text="Telefon nie udostępnia mikrofonu." Style="{StaticResource Secondary}" FontSize="12"
+                           Visibility="{Binding HasAudio, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                <ui:ToggleSwitch Content="Odsłuch na komputerze" IsChecked="{Binding MonitorEnabled}" />
+                <StackPanel Visibility="{Binding MonitorEnabled, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding MonitorVolume, StringFormat={}{0:0}%}" />
+                        <TextBlock Text="Głośność odsłuchu" Style="{StaticResource FieldLabel}" Margin="0" />
+                    </DockPanel>
+                    <Slider Minimum="0" Maximum="100" Value="{Binding MonitorVolume}" SmallChange="1" LargeChange="10" />
+                    <TextBlock Text="Urządzenie wyjściowe" Style="{StaticResource FieldLabel}" />
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Icon="{ui:SymbolIcon ArrowClockwise24}"
+                                   ToolTip="Odśwież listę urządzeń" Command="{Binding RefreshAudioDevicesCommand}" />
+                        <ComboBox ItemsSource="{Binding MonitorDevices}" SelectedItem="{Binding SelectedMonitorDevice}" />
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </ui:CardExpander>
+
+        <!-- Telefon -->
+        <ui:CardExpander Icon="{ui:SymbolIcon Phone24}" Header="Telefon">
+            <StackPanel>
+                <ui:ToggleSwitch Content="Podgląd na ekranie telefonu" IsChecked="{Binding PhonePreview}" Margin="0,0,0,6" />
+                <ui:ToggleSwitch Content="Oszczędzanie baterii" IsChecked="{Binding BatterySaver}"
+                                 Visibility="{Binding HasBatterySaver, Converter={StaticResource BoolToVis}}" />
+                <StackPanel Visibility="{Binding HasScreenOff, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Wygaszanie ekranu telefonu" Style="{StaticResource FieldLabel}" />
+                    <ComboBox ItemsSource="{Binding ScreenOffOptions}" SelectedItem="{Binding SelectedScreenOff}" DisplayMemberPath="Label" />
+                </StackPanel>
+            </StackPanel>
+        </ui:CardExpander>
+    </StackPanel>
+</UserControl>

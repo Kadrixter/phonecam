@@ -1,0 +1,200 @@
+<Page x:Class="PhoneCam.App.Views.OutputsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Wyjścia"
+      ScrollViewer.CanContentScroll="True">
+    <Page.Resources>
+        <!-- Adresy odbiorcy z przyciskiem kopiowania (DataContext: wyjście). -->
+        <DataTemplate x:Key="UrlList">
+            <ItemsControl ItemsSource="{Binding Urls}" Margin="0,8,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,2">
+                            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Copy24}" Content="Kopiuj" Margin="8,0,0,0"
+                                       Command="{Binding DataContext.CopyUrlCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                       CommandParameter="{Binding}" />
+                            <ui:TextBox Text="{Binding Url, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                        ClearButtonEnabled="False" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+        <Style x:Key="OutputCard" TargetType="ui:Card" BasedOn="{StaticResource {x:Type ui:Card}}">
+            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="Padding" Value="18,14" />
+        </Style>
+        <Style x:Key="StatusText" TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+    </Page.Resources>
+
+    <StackPanel Margin="20,4,24,24" MaxWidth="980">
+        <TextBlock Text="Wyjścia" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="Obraz z telefonu może trafiać jednocześnie do wirtualnej kamery i do odbiorców w sieci (NDI, RTSP, SRT)."
+                   Style="{StaticResource Secondary}" Margin="0,0,0,16" />
+
+        <!-- Wirtualna kamera -->
+        <ui:Card Style="{StaticResource OutputCard}" DataContext="{Binding VirtualCamera}">
+            <StackPanel>
+                <DockPanel>
+                    <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled}" VerticalAlignment="Center"
+                                     IsEnabled="{Binding IsRegistered}" AutomationProperties.AutomationId="VcamToggle" />
+                    <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Camera24" FontSize="26" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="Wirtualna kamera Windows" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Kamera widoczna w Zoom, Teams, Meet, OBS, przeglądarkach i innych programach." Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" AutomationProperties.AutomationId="VcamStatus" />
+                        <TextBlock Text="Kamera jest teraz używana przez inny program." Style="{StaticResource StatusText}"
+                                   Foreground="{DynamicResource SystemFillColorSuccessBrush}"
+                                   Visibility="{Binding ConsumerActive, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </DockPanel>
+                <ui:InfoBar Margin="0,10,0,0" IsOpen="True" IsClosable="False" Severity="Warning" Title="Niedostępna"
+                            Message="{Binding UnsupportedText}"
+                            Visibility="{Binding IsSupported, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                <ui:InfoBar Margin="0,10,0,0" IsOpen="True" IsClosable="False" Severity="Informational" Title="Wymagana rejestracja"
+                            Message="Komponent wirtualnej kamery nie jest zarejestrowany w systemie. Rejestracja wymaga zgody administratora (okno UAC)."
+                            Visibility="{Binding NeedsRegistration, Converter={StaticResource BoolToVis}}" />
+                <ui:Button Margin="0,10,0,0" Content="Zarejestruj komponent" Appearance="Primary" Icon="{ui:SymbolIcon ShieldKeyhole24}"
+                           Command="{Binding RegisterCommand}" Visibility="{Binding NeedsRegistration, Converter={StaticResource BoolToVis}}" />
+                <StackPanel Visibility="{Binding IsSupported, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Nazwa kamery" Style="{StaticResource FieldLabel}" />
+                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditName}" MaxLength="60" Width="320"
+                                HorizontalAlignment="Left" />
+                </StackPanel>
+            </StackPanel>
+        </ui:Card>
+
+        <!-- NDI -->
+        <ui:Card Style="{StaticResource OutputCard}" DataContext="{Binding Ndi}">
+            <StackPanel>
+                <DockPanel>
+                    <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled}" VerticalAlignment="Center" AutomationProperties.AutomationId="NdiToggle" />
+                    <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Live24" FontSize="26" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="NDI" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Źródło w sieci lokalnej dla OBS, vMix, NDI Studio Monitor (obraz bez kompresji, z dźwiękiem)." Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
+                        <TextBlock Text="{Binding Traffic}" Style="{StaticResource StatusText}" Visibility="{Binding Traffic, Converter={StaticResource NotEmptyToVis}}" />
+                    </StackPanel>
+                </DockPanel>
+                <ui:InfoBar Margin="0,10,0,0" IsOpen="True" IsClosable="False" Severity="Warning" Title="Brak NDI Runtime"
+                            Message="{Binding RuntimeMessage}"
+                            Visibility="{Binding RuntimeAvailable, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                <ui:HyperlinkButton Content="Pobierz NDI Tools (zawiera NDI Runtime)" Command="{Binding OpenDownloadCommand}" Icon="{ui:SymbolIcon ArrowDownload24}"
+                                    Visibility="{Binding RuntimeAvailable, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" Margin="0,6,0,0" />
+                <TextBlock Text="Nazwa źródła" Style="{StaticResource FieldLabel}" />
+                <ui:TextBox Text="{Binding SourceName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" Width="320" HorizontalAlignment="Left" MaxLength="60" />
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource UrlList}" />
+                <TextBlock Text="{Binding Attribution}" Style="{StaticResource Secondary}" FontSize="11" Margin="0,10,0,0" Opacity="0.8" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- RTSP -->
+        <ui:Card Style="{StaticResource OutputCard}" DataContext="{Binding Rtsp}">
+            <StackPanel>
+                <DockPanel>
+                    <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled}" VerticalAlignment="Center" AutomationProperties.AutomationId="RtspToggle" />
+                    <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Server24" FontSize="26" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="Serwer RTSP" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Strumień H.264/H.265 bez ponownego kodowania – VLC, OBS (Źródło multimedialne), rejestratory." Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
+                        <TextBlock Text="{Binding Traffic}" Style="{StaticResource StatusText}" Visibility="{Binding Traffic, Converter={StaticResource NotEmptyToVis}}" />
+                    </StackPanel>
+                </DockPanel>
+                <Grid IsEnabled="{Binding CanEdit}" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" /><ColumnDefinition Width="12" /><ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="12" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Port" Style="{StaticResource FieldLabel}" />
+                        <ui:NumberBox Value="{Binding Port}" Minimum="1" Maximum="65535" MaxDecimalPlaces="0" SmallChange="1" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Ścieżka" Style="{StaticResource FieldLabel}" />
+                        <ui:TextBox Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Logowanie" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding AuthModes}" SelectedItem="{Binding AuthMode}" DisplayMemberPath="Label" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </Grid>
+                <Grid IsEnabled="{Binding CanEdit}" Visibility="{Binding NeedsCredentials, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Użytkownik" Style="{StaticResource FieldLabel}" />
+                        <ui:TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Hasło" Style="{StaticResource FieldLabel}" />
+                        <ui:PasswordBox Password="{Binding Password, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+                    </StackPanel>
+                </Grid>
+                <CheckBox Content="Tylko na tym komputerze (127.0.0.1)" IsChecked="{Binding LocalhostOnly}" IsEnabled="{Binding CanEdit}" Margin="0,10,0,0" />
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource UrlList}" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- SRT -->
+        <ui:Card Style="{StaticResource OutputCard}" DataContext="{Binding Srt}">
+            <StackPanel>
+                <DockPanel>
+                    <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled}" VerticalAlignment="Center" AutomationProperties.AutomationId="SrtToggle" />
+                    <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Globe24" FontSize="26" Margin="0,0,14,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="SRT" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Odporny na straty strumień MPEG-TS – OBS, vMix, serwery SRT, transmisja przez internet." Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource StatusText}" />
+                        <TextBlock Text="{Binding Traffic}" Style="{StaticResource StatusText}" Visibility="{Binding Traffic, Converter={StaticResource NotEmptyToVis}}" />
+                    </StackPanel>
+                </DockPanel>
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <TextBlock Text="Tryb" Style="{StaticResource FieldLabel}" />
+                    <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" DisplayMemberPath="Label" Width="420" HorizontalAlignment="Left" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="12" /><ColumnDefinition Width="170" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Adres odbiorcy" Style="{StaticResource FieldLabel}"
+                                       Visibility="{Binding IsCaller, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="Adres nasłuchu (puste = wszystkie interfejsy)" Style="{StaticResource FieldLabel}"
+                                       Visibility="{Binding IsCaller, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                            <ui:TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="np. 192.168.1.50" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Port" Style="{StaticResource FieldLabel}" />
+                            <ui:NumberBox Value="{Binding Port}" Minimum="1" Maximum="65535" MaxDecimalPlaces="0" SmallChange="1" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Opóźnienie (ms)" Style="{StaticResource FieldLabel}" />
+                            <ui:NumberBox Value="{Binding LatencyMs}" Minimum="20" Maximum="8000" MaxDecimalPlaces="0" SmallChange="10" LargeChange="100" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Hasło szyfrowania (10–79 znaków, puste = bez szyfrowania)" Style="{StaticResource FieldLabel}" />
+                            <ui:PasswordBox Password="{Binding Passphrase, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="streamid (opcjonalnie)" Style="{StaticResource FieldLabel}" />
+                            <ui:TextBox Text="{Binding StreamId, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource UrlList}" />
+            </StackPanel>
+        </ui:Card>
+    </StackPanel>
+</Page>

@@ -1,0 +1,134 @@
+<Page x:Class="PhoneCam.App.Views.PreviewPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:media="clr-namespace:PhoneCam.Media.Rendering;assembly=PhoneCam.Media"
+      xmlns:views="clr-namespace:PhoneCam.App.Views"
+      Title="Podgląd"
+      ScrollViewer.CanContentScroll="False">
+    <Grid Margin="20,4,12,12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="360" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Lewa kolumna: pasek akcji, podgląd, statystyki -->
+        <Grid Grid.Column="0" Margin="0,0,12,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,10" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="Podgląd" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox Width="210" ItemsSource="{Binding Params.Presets}" SelectedItem="{Binding Params.SelectedPreset}"
+                              DisplayMemberPath="Name" ToolTip="Preset jakości" AutomationProperties.AutomationId="PresetCombo" />
+                    <ui:Button Margin="6,0,0,0" Content="Zastosuj" Icon="{ui:SymbolIcon Options24}"
+                               Command="{Binding Params.ApplyPresetCommand}" AutomationProperties.AutomationId="ApplyPreset" />
+                    <ui:Button Margin="6,0,0,0" Icon="{ui:SymbolIcon FullScreenMaximize24}" ToolTip="Pełny ekran (dwuklik w podgląd)"
+                               Command="{Binding FullScreenCommand}" />
+                    <ui:Button Margin="6,0,0,0" Content="Rozłącz" Icon="{ui:SymbolIcon PlugDisconnected24}"
+                               Command="{Binding DisconnectCommand}" AutomationProperties.AutomationId="PreviewDisconnect" />
+                </StackPanel>
+            </DockPanel>
+
+            <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True" Background="#FF111113"
+                    BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                <Grid>
+                    <media:VideoView x:Name="Video" Pipeline="{Binding Pipeline}"
+                                     Visibility="{Binding ShowVideo, Converter={StaticResource BoolToVis}}" />
+                    <StackPanel Visibility="{Binding ShowPlaceholder, Converter={StaticResource BoolToVis}}"
+                                VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="480">
+                        <Grid HorizontalAlignment="Center" Margin="0,0,0,14">
+                            <ui:SymbolIcon Symbol="{Binding PlaceholderSymbol}" FontSize="48"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                        <TextBlock Text="{Binding PlaceholderTitle}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                   AutomationProperties.AutomationId="PlaceholderTitle" />
+                        <TextBlock Text="{Binding PlaceholderText}" Style="{StaticResource Secondary}" TextAlignment="Center" Margin="0,8,0,0" />
+                        <ui:ProgressRing IsIndeterminate="True" Width="28" Height="28" Margin="0,16,0,0"
+                                         Visibility="{Binding PlaceholderBusy, Converter={StaticResource BoolToVis}}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                            <ui:Button Content="Połącz z ostatnim telefonem" Appearance="Primary" Icon="{ui:SymbolIcon PlugConnected24}"
+                                       Command="{Binding ConnectLastCommand}"
+                                       Visibility="{Binding CanConnectLast, Converter={StaticResource BoolToVis}}" />
+                            <ui:Button Margin="8,0,0,0" Content="Urządzenia" Icon="{ui:SymbolIcon Phone24}" Command="{Binding GoToDevicesCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Statystyki -->
+            <ui:Card Grid.Row="2" Margin="0,10,0,0" Padding="14,10" DataContext="{Binding Stats}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Grid.Resources>
+                        <Style TargetType="TextBlock" x:Key="StatLabel" BasedOn="{StaticResource Secondary}">
+                            <Setter Property="Margin" Value="0,2,12,2" />
+                            <Setter Property="FontSize" Value="12" />
+                        </Style>
+                        <Style TargetType="TextBlock" x:Key="StatValue">
+                            <Setter Property="Margin" Value="0,2,20,2" />
+                            <Setter Property="FontSize" Value="12" />
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        </Style>
+                    </Grid.Resources>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="FPS (odebrane / wyświetlone)" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Fps}" Style="{StaticResource StatValue}" AutomationProperties.AutomationId="StatFps" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Opóźnienie" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Latency}" Style="{StaticResource StatValue}" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Przepływność" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Bitrate}" Style="{StaticResource StatValue}" />
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Zgubione klatki" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Dropped}" Style="{StaticResource StatValue}" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Adaptacja (ABR)" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Abr.StatusText}" Style="{StaticResource StatValue}" />
+
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Obraz" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding Video}" Style="{StaticResource StatValue}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Dekoder" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding Decoder}" Style="{StaticResource StatValue}" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="RTT" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding Rtt}" Style="{StaticResource StatValue}" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="Temperatura telefonu" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding Thermal}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource StatValue}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ThermalWarning}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Grid.Row="4" Grid.Column="2" Text="Bateria telefonu" Style="{StaticResource StatLabel}" />
+                    <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding Battery}" Style="{StaticResource StatValue}" />
+                </Grid>
+            </ui:Card>
+        </Grid>
+
+        <!-- Prawa kolumna: parametry -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0" DataContext="{Binding Params}">
+            <StackPanel IsEnabled="{Binding IsConnected}">
+                <ui:InfoBar Title="Brak połączenia" Message="Parametry można zmieniać po połączeniu z telefonem." Severity="Informational"
+                            IsOpen="True" IsClosable="False" Margin="0,0,0,8"
+                            Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                <views:ParamsPanel />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

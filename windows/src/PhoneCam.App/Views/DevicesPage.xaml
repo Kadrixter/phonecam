@@ -1,0 +1,168 @@
+﻿<Page x:Class="PhoneCam.App.Views.DevicesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Urządzenia"
+      ScrollViewer.CanContentScroll="True">
+    <Page.Resources>
+        <Style x:Key="Badge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ItemCard" TargetType="Border">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Page.Resources>
+
+    <StackPanel Margin="20,4,24,24" MaxWidth="980" HorizontalAlignment="Stretch">
+        <TextBlock Text="Urządzenia" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="Połącz telefon kablem USB albo przez sieć Wi-Fi. Na telefonie musi być uruchomiona aplikacja PhoneCam."
+                   Style="{StaticResource Secondary}" />
+
+        <!-- Bieżące połączenie -->
+        <ui:Card Margin="0,16,0,0" Padding="16,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Content="Odwołaj parowanie" Icon="{ui:SymbolIcon KeyReset24}" Command="{Binding UnpairCommand}"
+                               Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0" />
+                    <ui:Button Content="Rozłącz" Icon="{ui:SymbolIcon PlugDisconnected24}" Command="{Binding DisconnectCommand}"
+                               AutomationProperties.AutomationId="DevicesDisconnect" />
+                </StackPanel>
+                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="PhoneLaptop24" FontSize="28" Margin="0,0,14,0" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentPhone}" FontWeight="SemiBold"
+                               Visibility="{Binding CurrentPhone, Converter={StaticResource NotEmptyToVis}}" />
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Secondary}" AutomationProperties.AutomationId="DevicesStatus" />
+                </StackPanel>
+            </DockPanel>
+        </ui:Card>
+
+        <!-- USB -->
+        <DockPanel Margin="0,18,0,8">
+            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Odśwież" Command="{Binding RefreshUsbCommand}" />
+            <ui:ToggleSwitch DockPanel.Dock="Right" Margin="0,0,16,0" Content="Szyfruj też przez USB" IsChecked="{Binding EncryptUsb}"
+                             ToolTip="TLS i parowanie PIN-em także dla połączenia kablem" />
+            <TextBlock Text="Przez kabel USB" Style="{StaticResource SectionHeader}" Margin="0" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock Text="{Binding UsbEmptyText}" Style="{StaticResource Secondary}" Margin="0,0,0,6"
+                   Visibility="{Binding UsbDevices.Count, Converter={StaticResource NotEmptyToVis}, ConverterParameter=invert, FallbackValue=Visible}" />
+        <ItemsControl ItemsSource="{Binding UsbDevices}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource ItemCard}">
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="Połącz" Appearance="Primary" Icon="{ui:SymbolIcon PlugConnected24}"
+                                       Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                                       Command="{Binding DataContext.ConnectUsbCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                       CommandParameter="{Binding}" VerticalAlignment="Center" />
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="UsbPlug24" FontSize="22" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                    <Border Style="{StaticResource Badge}" Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
+                                            Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="połączony" FontSize="11" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" FontSize="12" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- LAN -->
+        <DockPanel Margin="0,18,0,8">
+            <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon ArrowClockwise24}" Content="Szukaj ponownie" Command="{Binding ScanLanCommand}" />
+            <ui:ProgressRing DockPanel.Dock="Right" IsIndeterminate="True" Width="16" Height="16" Margin="0,0,10,0" />
+            <TextBlock Text="W sieci Wi-Fi" Style="{StaticResource SectionHeader}" Margin="0" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock Text="Szukam telefonów w sieci lokalnej... Telefon i komputer muszą być w tej samej sieci, a aplikacja PhoneCam na telefonie – otwarta."
+                   Style="{StaticResource Secondary}" Margin="0,0,0,6"
+                   Visibility="{Binding LanPhones.Count, Converter={StaticResource NotEmptyToVis}, ConverterParameter=invert, FallbackValue=Visible}" />
+        <ItemsControl ItemsSource="{Binding LanPhones}" AutomationProperties.AutomationId="LanList">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource ItemCard}">
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="Połącz" Appearance="Primary" Icon="{ui:SymbolIcon PlugConnected24}"
+                                       Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                                       Command="{Binding DataContext.ConnectLanCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                       CommandParameter="{Binding}" VerticalAlignment="Center"
+                                       AutomationProperties.AutomationId="LanConnect" AutomationProperties.Name="{Binding Name}" />
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Wifi124" FontSize="22" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                    <Border Style="{StaticResource Badge}" Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
+                                            Visibility="{Binding IsTrusted, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="zaufany" FontSize="11" />
+                                    </Border>
+                                    <Border Style="{StaticResource Badge}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="zajęty (połączony z innym komputerem)" FontSize="11" />
+                                    </Border>
+                                    <Border Style="{StaticResource Badge}" Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}"
+                                            Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="połączony" FontSize="11" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" FontSize="12" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Ręczny adres -->
+        <TextBlock Text="Ręcznie – adres IP telefonu" Style="{StaticResource SectionHeader}" />
+        <DockPanel>
+            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="Połącz" Icon="{ui:SymbolIcon PlugConnected24}"
+                       Command="{Binding ConnectManualCommand}" AutomationProperties.AutomationId="ManualConnect" />
+            <ui:TextBox Text="{Binding ManualHost, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="np. 192.168.1.23 albo 192.168.1.23:47100"
+                        Icon="{ui:SymbolIcon Globe24}" AutomationProperties.AutomationId="ManualHost" />
+        </DockPanel>
+        <TextBlock Text="Adres IP jest widoczny w aplikacji PhoneCam na telefonie. Połączenie przez sieć jest zawsze szyfrowane."
+                   Style="{StaticResource Secondary}" FontSize="12" Margin="0,4,0,0" />
+
+        <!-- Zaufane -->
+        <TextBlock Text="Zaufane telefony" Style="{StaticResource SectionHeader}" />
+        <TextBlock Text="Brak sparowanych telefonów. Telefon pojawi się tu po pierwszym połączeniu z PIN-em."
+                   Style="{StaticResource Secondary}" Margin="0,0,0,6"
+                   Visibility="{Binding TrustedPhones.Count, Converter={StaticResource NotEmptyToVis}, ConverterParameter=invert, FallbackValue=Visible}" />
+        <ItemsControl ItemsSource="{Binding TrustedPhones}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource ItemCard}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:Button Content="Zmień nazwę" Icon="{ui:SymbolIcon Rename24}" Margin="0,0,6,0"
+                                           Command="{Binding DataContext.RenameTrustedCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                           CommandParameter="{Binding}" />
+                                <ui:Button Content="Usuń" Icon="{ui:SymbolIcon Delete24}"
+                                           Command="{Binding DataContext.RemoveTrustedCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                           CommandParameter="{Binding}" />
+                            </StackPanel>
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="ShieldCheckmark24" FontSize="22" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" FontSize="12" />
+                                <TextBlock Text="{Binding Fingerprint}" Style="{StaticResource Secondary}" FontSize="10" Opacity="0.7"
+                                           FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</Page>

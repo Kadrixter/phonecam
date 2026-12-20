@@ -8,6 +8,7 @@
     <RootNamespace>PhoneCam.App</RootNamespace>
     <AssemblyName>PhoneCam</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\PhoneCam.ico</ApplicationIcon>
     <!-- Publish: jeden plik exe, self-contained. FFmpeg i adb są wypakowywane przy starcie. -->
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
@@ -23,6 +24,13 @@
   <ItemGroup>
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\PhoneCam.ico" />
+    <EmbeddedResource Include="..\..\installer\THIRD-PARTY-NOTICES.txt">
+      <Link>Assets\THIRD-PARTY-NOTICES.txt</Link>
+      <LogicalName>PhoneCam.App.ThirdPartyNotices.txt</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\third_party\ffmpeg\*.dll;..\..\third_party\ffmpeg\LICENSE.txt">

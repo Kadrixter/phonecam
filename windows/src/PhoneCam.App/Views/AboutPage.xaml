@@ -1,0 +1,39 @@
+<Page x:Class="PhoneCam.App.Views.AboutPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="O programie"
+      ScrollViewer.CanContentScroll="True">
+    <StackPanel Margin="20,4,24,24" MaxWidth="980">
+        <TextBlock Text="O programie" Style="{StaticResource PageTitle}" />
+        <ui:Card Margin="0,12,0,0" Padding="18,16">
+            <DockPanel>
+                <Image DockPanel.Dock="Left" Source="pack://application:,,,/Assets/PhoneCam.ico" Width="64" Height="64" Margin="0,0,18,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="PhoneCam" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Secondary}">
+                        <Run Text="Wersja " /><Run Text="{Binding Version, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Text="Telefon z Androidem jako kamera internetowa dla Windows – podgląd, sterowanie, wirtualna kamera, NDI, RTSP i SRT."
+                               Style="{StaticResource Secondary}" Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding Runtime}" Style="{StaticResource Secondary}" FontSize="11" Margin="0,6,0,0" Opacity="0.8" />
+                </StackPanel>
+            </DockPanel>
+        </ui:Card>
+
+        <TextBlock Text="NDI" Style="{StaticResource SectionHeader}" />
+        <ui:Card Padding="18,12">
+            <StackPanel>
+                <TextBlock Text="{Binding NdiAttribution}" TextWrapping="Wrap" />
+                <ui:HyperlinkButton Content="ndi.video" Command="{Binding OpenNdiCommand}" Icon="{ui:SymbolIcon Open24}" Margin="0,6,0,0" Padding="0,4" />
+            </StackPanel>
+        </ui:Card>
+
+        <TextBlock Text="Komponenty i licencje" Style="{StaticResource SectionHeader}" />
+        <ui:Card Padding="0">
+            <TextBox Text="{Binding Notices, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Height="420"
+                     VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                     BorderThickness="0" Background="Transparent" Padding="14,10" />
+        </ui:Card>
+    </StackPanel>
+</Page>
