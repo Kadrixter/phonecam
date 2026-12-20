@@ -1,0 +1,24 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
+*.iml
+# Windows / .NET
+windows/**/bin/
+windows/**/obj/
+windows/.vs/
+windows/**/*.user
+windows/third_party/ffmpeg/
+windows/third_party/platform-tools/
+windows/native/**/x64/
+windows/native/**/Debug/
+windows/native/**/Release/
+windows/dist/
+windows/installer/Output/
+# ogólne
+*.log
+.DS_Store
+Thumbs.db
