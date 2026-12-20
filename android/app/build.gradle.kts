@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+// Podpis release: keystore.properties (poza gitem) albo zmienne środowiskowe.
+// Klucz musi być zawsze ten sam, inaczej aktualizacja (np. przez Półkę) nie wejdzie na starą wersję.
+val signProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun sign(key: String, env: String): String? = System.getenv(env) ?: signProps.getProperty(key)
 
 android {
     namespace = "pl.kadrixter.phonecam"
@@ -18,12 +28,24 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        create("release") {
+            val path = sign("storeFile", "PHONECAM_KEYSTORE")
+            if (path != null) {
+                storeFile = rootProject.file(path)
+                storePassword = sign("storePassword", "PHONECAM_STORE_PASS")
+                keyAlias = sign("keyAlias", "PHONECAM_KEY_ALIAS")
+                keyPassword = sign("keyPassword", "PHONECAM_KEY_PASS")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Podpis kluczem debug, żeby release dało się od razu zainstalować przez adb.
-            // Do dystrybucji podmień na własny signingConfig.
-            signingConfig = signingConfigs.getByName("debug")
+            // Bez keystore.properties release jest podpisywany kluczem debug (do testów przez adb).
+            val cfg = signingConfigs.getByName("release")
+            signingConfig = if (cfg.storeFile != null) cfg else signingConfigs.getByName("debug")
         }
     }
 
