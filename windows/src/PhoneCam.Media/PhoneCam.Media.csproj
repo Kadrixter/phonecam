@@ -6,6 +6,9 @@
     <RootNamespace>PhoneCam.Media</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="PhoneCam.Media.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PhoneCam.Core\PhoneCam.Core.csproj" />
   </ItemGroup>
   <ItemGroup>

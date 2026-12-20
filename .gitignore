@@ -22,3 +22,5 @@ windows/installer/Output/
 *.log
 .DS_Store
 Thumbs.db
+android/keystore/
+android/keystore.properties

@@ -7,4 +7,20 @@
   <ItemGroup>
     <ProjectReference Include="..\PhoneCam.Core\PhoneCam.Core.csproj" />
   </ItemGroup>
+  <!-- Wyjścia sieciowe (RTSP/SRT/NDI): dostęp testów do typów wewnętrznych. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PhoneCam.Outputs.Tests" />
+  </ItemGroup>
+  <!-- Wirtualna kamera (VirtualCamera\): natywne źródło mediów PhoneCamVCam.dll z windows\native\x64\<konfiguracja>\.
+       Musi leżeć OBOK PhoneCam.exe, poza paczką single-file (rejestruje się ją w COM, ładuje ją Frame Server). -->
+  <PropertyGroup>
+    <PhoneCamVCamDir>$(MSBuildThisFileDirectory)..\..\native\x64\</PhoneCamVCamDir>
+    <PhoneCamVCamDll Condition="Exists('$(PhoneCamVCamDir)$(Configuration)\PhoneCamVCam.dll')">$(PhoneCamVCamDir)$(Configuration)\PhoneCamVCam.dll</PhoneCamVCamDll>
+    <PhoneCamVCamDll Condition="'$(PhoneCamVCamDll)' == '' and Exists('$(PhoneCamVCamDir)Release\PhoneCamVCam.dll')">$(PhoneCamVCamDir)Release\PhoneCamVCam.dll</PhoneCamVCamDll>
+    <PhoneCamVCamDll Condition="'$(PhoneCamVCamDll)' == '' and Exists('$(PhoneCamVCamDir)Debug\PhoneCamVCam.dll')">$(PhoneCamVCamDir)Debug\PhoneCamVCam.dll</PhoneCamVCamDll>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PhoneCamVCamDll)' != ''">
+    <None Include="$(PhoneCamVCamDll)" Link="PhoneCamVCam.dll" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
 </Project>

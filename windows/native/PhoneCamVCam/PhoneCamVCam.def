@@ -1,0 +1,14 @@
+LIBRARY PhoneCamVCam
+EXPORTS
+    DllGetClassObject               PRIVATE
+    DllCanUnloadNow                 PRIVATE
+    DllRegisterServer               PRIVATE
+    DllUnregisterServer             PRIVATE
+    PhoneCamVCam_Start
+    PhoneCamVCam_Stop
+    PhoneCamVCam_IsStarted
+    PhoneCamVCam_IsRegistered
+    PhoneCamVCam_IsSupported
+    PhoneCamVCam_LastError
+    PhoneCamVCam_GetLastErrorText
+    PhoneCamVCam_SetSharedNamespace
