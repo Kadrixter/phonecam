@@ -389,3 +389,30 @@ weryfikacja zawsze idzie przez TLS i pinning (2.6).
 * Dodawanie pól i typów wiadomości nie zmienia wersji (nieznane pola/typy się ignoruje).
 * Zmiana znaczenia pola, formatu ramek albo kryptografii parowania → nowa wersja; telefon
   odpowiada `version_unsupported`, gdy nie ma wspólnej wersji.
+
+---
+
+## 7. Wektory testowe (testy jednostkowe po obu stronach)
+
+Parowanie (2.6):
+
+```
+PIN       = "123456"
+nonce     = 00 01 02 ... 1f                (32 bajty)
+fp_phone  = a0 a1 a2 ... bf                (32 bajty)
+fp_pc     = 40 41 42 ... 5f                (32 bajty)
+proof        (base64) = G+EoWGK+tJX6Eooemlpjg4Aon9PmOFPOZQx1DhdzXZ4=
+server_proof (base64) = KSrUeW2U04YT6vil2vM65vl9iHqfIqfIyl8nRzNcFsI=
+```
+
+Ramka kontrolna dla `{"v":1,"type":"ping","id":5,"t_pc":1000}` (bez spacji, 40 bajtów):
+
+```
+00000028 7b2276223a312c2274797065223a2270696e67222c226964223a352c22745f7063223a313030307d
+```
+
+Ramka wideo: `VIDEO_FRAME`, timestamp 1234567890123 µs, payload `00 00 00 01`:
+
+```
+03 0000011f71fb04cb 00000004 00000001
+```
